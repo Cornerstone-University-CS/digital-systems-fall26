@@ -10,6 +10,8 @@
     const URL = "https://teachablemachine.withgoogle.com/models/PxJAAy1fr/";
     let model, webcam, labelContainer, maxPredictions;
 
+    let lastSent = 0;   // when the last prediction was sent (in milliseconds)
+
     // Load the image model and setup the webcam
     async function init() {
         const modelURL = URL + "model.json";
@@ -55,9 +57,14 @@
             labelContainer.childNodes[i].innerHTML = classPrediction;
         }
 
-        // This builds the URL address and sends the prediction to the ESP32
-        fetch("http://172.20.10.10/predictions?class1=" + prediction[0].probability   
-                + "&class2=" + prediction[1].probability).catch(() => {});                   
+        // Send the prediction to the ESP32 at most every 500 ms
+        if (Date.now() - lastSent > 500) 
+        {
+            lastSent = Date.now();
+            // This builds the URL address and sends the prediction to the ESP32
+            fetch("http://172.20.10.10/predictions?class1=" + prediction[0].probability   
+                    + "&class2=" + prediction[1].probability).catch(() => {}); 
+        }                  
         
     }
 </script>
